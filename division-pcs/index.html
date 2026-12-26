@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Division PCs</title>
+<meta name="robots" content="noindex">
+<script>history.scrollRestoration = "manual"; if (location.hash) history.replaceState(null, "", location.pathname + location.search);</script>
+<link rel="preload" href="mona.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Orange studio, white PC, black numbers cut like a shop's price cards. One palette in both themes. */
+@font-face{font-family:Mona;src:url(mona.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+:root{color-scheme:light;--hot:#ff5a1f;--ink:#1b120e;--paper:#fff;--peach:#ffe0d1;--grey:#6d5f58}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--hot);color:var(--ink);font:17px/1.5 Mona,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}ol,ul{list-style:none}
+h2{font-size:clamp(34px,5vw,52px);line-height:1.04;font-weight:800;font-stretch:88%;letter-spacing:-.015em;text-wrap:balance}
+a{color:inherit}s{text-decoration-thickness:2px}
+.num{font-weight:900;font-stretch:75%;letter-spacing:-.03em;line-height:.8}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:6px;background:var(--ink);color:#fff;font:700 17px/1 Mona,Arial,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:var(--hot);color:var(--ink)}
+.on-hot .btn:hover{background:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.band{padding:clamp(56px,8vw,112px) max(5vw,20px)}
+.in{max-width:1240px;margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.note{background:var(--ink);color:#fff;font-size:14px;line-height:1.3;min-height:52px;padding:4px max(2.4vw,20px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 20px}
+.note div{display:flex;align-items:center;gap:6px}.note span{margin-right:4px}
+.note button{border:0;border-radius:5px;min-height:44px;padding:0 13px;background:none;color:#fff;font:700 14px Mona,Arial,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.note [aria-pressed=true]{background:var(--hot);color:var(--ink);text-decoration:none}.note :focus-visible{outline-color:#fff;outline-offset:-3px}
+@media(max-width:599px){.note{padding-block:8px 4px}.note div{width:100%}.note button{margin:0}}
+#apart{position:relative;height:calc(100svh + 9*20svh)}
+@media(hover:hover) and (pointer:fine){#apart{height:calc(100svh + 848px)}} /* with the strip on top: 9 notches of a mouse wheel */
+.pin{position:sticky;top:0;height:100svh;min-height:560px;display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,33vw,460px)}
+.stage{position:relative;container-type:inline-size;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage:active{cursor:grabbing}
+.stage canvas,.stage>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage>img{object-fit:contain;transition:opacity .5s}
+.live .stage>img{opacity:0}
+.top{position:absolute;z-index:3;inset:18px max(2.4vw,20px) auto;display:flex;gap:24px;align-items:center;justify-content:space-between;font-weight:700;font-size:16px}
+.top b{font-size:21px;font-weight:900;font-stretch:88%}
+.top nav{display:flex;gap:22px}.top a{text-decoration:none;padding-block:10px}.top a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.big{position:absolute;inset:clamp(66px,10svh,96px) 0 auto;text-align:center}
+.big p{font-weight:700;font-size:clamp(16px,2.2cqw,20px);margin-bottom:clamp(12px,2.4svh,22px)}
+.big .num{font-size:min(33cqw,37svh)}
+.tag{position:absolute;left:0;top:0;z-index:2;background:#fff;border-radius:5px;padding:9px 14px 10px;box-shadow:0 10px 24px #7a160055;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;font-weight:700;font-size:15px;line-height:1.2;will-change:transform}
+.tag .num{display:block;font-size:42px;line-height:.95;letter-spacing:-.02em}.tag s{color:var(--grey);font-weight:600}[data-price=total] .tag s{text-decoration:none}
+.side{background:var(--paper);display:flex;flex-direction:column;justify-content:safe center;padding:clamp(14px,2.4svh,36px) clamp(22px,2.4vw,36px);overflow-y:auto}
+h1{font-size:clamp(29px,2.7vw,40px);line-height:1.04;font-weight:800;font-stretch:88%;letter-spacing:-.015em;text-wrap:balance;margin-bottom:clamp(8px,2svh,20px)}
+.rows li{border-bottom:1.5px solid #1b120e22}
+.rows .r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:0 12px;align-items:baseline;width:100%;padding:clamp(3px,.75svh,10px) 0}.rows button{cursor:pointer}
+.rows .r:focus-visible{outline:3px solid var(--ink)}
+.rows b{font-weight:700}.rows b+span{display:block;font-size:14px;line-height:1.3;color:var(--grey)}
+.rows s,.rows small{font-size:15px;color:var(--grey)}
+.rows .num{font-size:27px;line-height:1;text-align:right;letter-spacing:-.02em}
+.rows em{grid-column:1/-1;margin-top:1px;font-style:normal;font-size:15px;line-height:1.4;display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}
+.rows em i{font-style:normal;overflow:hidden}
+.rows .on em{grid-template-rows:1fr}
+.rows .on .r{background:linear-gradient(var(--peach),var(--peach)) center/calc(100% + 24px) 100% no-repeat;box-shadow:-12px 0 var(--peach),12px 0 var(--peach)}
+.race{display:none;gap:6px;margin-top:clamp(12px,2.2svh,22px)}
+.race div{position:relative;display:flex;justify-content:space-between;align-items:center;height:clamp(42px,6svh,54px);padding:0 14px;border-radius:4px;overflow:hidden;background:var(--peach);font-weight:700}
+.race i{position:absolute;inset:0;background:var(--hot);transform-origin:left}.race span,.race b{position:relative}
+.race .num{font-size:34px;letter-spacing:-.02em}.race #racemine{background:var(--ink);color:#fff}
+[data-price=total] .rows .r{grid-template-columns:minmax(0,.62fr) minmax(0,1fr);padding-block:clamp(6px,1.25svh,13px)}
+.rows .spec{display:block;font-size:16px;line-height:1.3;color:var(--ink)}[data-price=total] .rows small{display:none}
+[data-price=total] .rows em{grid-column:2}
+.sum{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:clamp(12px,2.2svh,22px)}.sum .btn{flex:none;padding:0 20px}
+.sum p{line-height:1.25;font-size:15px}.sum .num{display:block;font-size:54px;margin-bottom:9px}
+.lead{line-height:1.35;margin-bottom:clamp(6px,1.6svh,16px)}
+@media(min-width:900px){[data-price=total] .race{display:grid}[data-price=total] .sum .num{display:none}}
+@media(min-width:900px) and (max-height:920px){
+ h1{font-size:27px;margin-bottom:6px}.lead{font-size:15px;margin-bottom:4px}.lead span{display:none}
+ .rows .r{padding:4px 0}.rows b{font-size:16px;line-height:1.25}.rows b+span{font-size:13px;line-height:1.2}.rows .num{font-size:24px}.rows em{font-size:14px;line-height:1.3}
+ .sum{margin-top:10px}.sum .num{font-size:44px;margin-bottom:6px}.sum p{font-size:14px}
+}
+@media(min-width:900px) and (max-height:690px){
+ .rows b,.rows b+span{display:inline}.rows b+span{margin-left:7px}.rows .r{padding:5px 0}
+}
+@media(max-width:899px){
+ .pin{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .top nav a:nth-child(2){display:none}
+ .big{inset-block-start:74px}.big .num{font-size:min(38cqw,22svh)}.tag{display:none}.big p{margin-bottom:12px}
+ .side{padding:18px 20px 22px;min-height:178px;justify-content:center;overflow:visible}
+ .side h1{margin:0;font-size:clamp(27px,7.4vw,38px)}
+ .side .rows li{display:none;border:0}.side .rows li.on{display:block}
+ .side .rows .on .r{background:none;box-shadow:none;padding:0}
+ .side .rows b{font-size:22px;line-height:1.15}.side .rows .num{font-size:44px}.side .rows button{grid-template-columns:minmax(0,1fr) auto auto}
+ .side .rows em{margin-top:8px;font-size:16px}
+ [data-price=total] .side .rows .r{grid-template-columns:minmax(0,1fr) auto}[data-price=total] .side .rows small{display:block;grid-area:1/2;font-size:17px;font-weight:700;color:var(--ink)}[data-price=total] .side .rows .spec{grid-column:1/-1;color:var(--grey);font-size:15px}[data-price=total] .side .rows em{grid-column:1/-1}
+ .side .sum{display:none;margin:0}.side .lead{margin:9px 0 0;font-size:16px}
+ [data-at=part] h1,[data-at=part] .lead,[data-at=end] h1,[data-at=end] .lead{display:none}
+ [data-at=end] .side .sum{display:flex}
+}
+.flat #apart{height:auto}.flat .side .sum{display:flex}.flat .lead span{display:none}
+</style>
+<div class="note"><p>Preview, everything here is sample info</p><div role="group" aria-label="Two ways to show prices"><span>Pricing:</span><button type="button" data-mode="each" aria-pressed="true">Per part</button><button type="button" data-mode="total" aria-pressed="false">One price</button></div></div>
+<section id="apart" data-at="start">
+ <div class="pin">
+  <div class="stage" id="stage">
+   <div class="top"><b>Division PCs</b><nav><a href="#builds">Builds</a><a href="#tests">Tests</a><a href="#sell">Sell parts</a></nav></div>
+   <div class="big" aria-hidden="true"><p id="biglabel">Parts bought new</p><div class="num" id="bignum">$1,655</div></div>
+   <img src="poster.webp" alt="A white gaming PC with glass on two sides, three fans and a white graphics card">
+   <canvas id="pc" aria-hidden="true"></canvas>
+   <div class="tag" id="tag" aria-hidden="true"><span id="tagname"></span><span class="num" id="tagnow"></span><s id="tagnew"></s></div>
+  </div>
+  <div class="side">
+   <h1>$455 cheaper than buying the parts new</h1>
+   <p class="lead">Custom gaming PCs, mostly used parts. <span>Scroll to take it apart.</span></p>
+   <ol class="rows" id="rows"></ol>
+   <div class="race" aria-hidden="true"><div><i id="racebar"></i><span>Parts new</span><b class="num" id="racenew">$1,655</b></div><div id="racemine"><span>My price</span><b class="num" id="racenow">$1,200</b></div></div>
+   <div class="sum"><p><span class="num" id="sumnow">$1,200</span>One available. New prices checked Dec 26.</p><a class="btn" href="#form" data-topic="buy">Ask about this PC</a></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#photos{background:var(--paper)}#photos h2{margin-bottom:24px}
+.shots{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(2,clamp(150px,19vw,250px));gap:12px}
+.shots figure{background:var(--peach);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;justify-content:flex-end;font-size:15px;line-height:1.35}
+.shots b{font-size:clamp(20px,2vw,27px);font-weight:800;font-stretch:88%;line-height:1.1}
+.shots figure:first-child{grid-row:span 2;background:var(--hot)}.shots figure:first-child b{font-size:clamp(30px,4vw,52px)}
+.shots figure:last-child{grid-column:span 2}
+@media(max-width:899px){#photos{padding-top:0}.shots{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:minmax(150px,auto)}.shots figure:first-child{grid-column:span 2;grid-row:auto;min-height:230px}}
+#list{background:var(--paper);display:none}
+#list h2{margin-bottom:18px}#list .rows em{grid-template-rows:1fr;margin-top:4px}
+@media(max-width:899px){#list{display:block}}
+#tests{background:var(--paper);padding-top:0}
+@media(max-width:899px){#tests{padding-top:0}}
+#tests .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(32px,6vw,96px);align-items:end}
+#tests h2+p{margin-top:18px;max-width:42ch}
+#tests dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#tests dl div{border-top:5px solid var(--ink);padding-top:16px;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:14px}
+#tests dd{font-size:clamp(58px,10vw,138px)}#tests dt{font-weight:600;line-height:1.3}
+#tests dt span{display:block;font-weight:400;color:var(--grey);font-size:15px}
+#tests div:first-child>dd{color:var(--hot)}
+@media(max-width:899px){#tests .in{grid-template-columns:minmax(0,1fr)}#tests dl{gap:12px}#tests dt{font-size:15px}}
+</style>
+<section class="band" id="list"><div class="in"><h2>Parts list</h2><ol class="rows" id="rows2"></ol></div></section>
+<section class="band" id="photos"><div class="in"><h2>Photos</h2>
+ <div class="shots"><figure><b>Front</b>Photo coming</figure><figure><b>Inside</b>Photo coming</figure><figure><b>Scratch</b>Photo coming</figure><figure><b>Stress test</b>Photo coming</figure></div></div></section>
+<section class="band" id="tests"><div class="in">
+ <div><h2>Test results</h2><p>Temps are from an hour of FurMark and Cinebench running together.</p></div>
+ <dl><div><dt>fps in CS2<span>1440p high, 148 1% lows</span></dt><dd class="num">312</dd></div><div><dt>GPU<span>max temp, °C</span></dt><dd class="num">66°</dd></div><div><dt>CPU<span>max temp, °C</span></dt><dd class="num">74°</dd></div></dl>
+</div></section>
+
+<style>
+#builds{display:grid;grid-template-columns:1fr 1fr}
+.pic{position:relative}.pic b{position:absolute;right:6%;top:8%;background:#fff;border-radius:5px;padding:10px 16px;font-size:30px;font-weight:900;font-stretch:75%;line-height:1;rotate:5deg;box-shadow:0 10px 24px #7a160055}
+.pcx{padding:clamp(28px,4vw,60px) max(5vw,20px) clamp(40px,5vw,72px);display:flex;flex-direction:column}
+.pcx.a{background:var(--peach)}.pcx.b{background:var(--hot)}
+.pcx img{display:block;width:100%;aspect-ratio:1.1;object-fit:contain}
+.pcx h2{font-size:clamp(30px,3.4vw,44px)}.pcx h2+p{margin:10px 0 24px;max-width:46ch}
+.bars{margin-top:auto;display:grid;gap:6px;font-weight:700}
+.bars div{display:flex;justify-content:space-between;align-items:center;gap:10px;height:54px;padding:0 14px;border-radius:4px;background:#fff}
+.bars div+div{background:var(--ink);color:#fff}
+.bars .num{font-size:34px;letter-spacing:-.02em}
+.pcx .btn{margin-top:22px;align-self:flex-start}
+@media(max-width:699px){#builds{grid-template-columns:1fr}}
+</style>
+<section id="builds" aria-label="Other builds"></section>
+
+<style>
+#terms{background:var(--ink);color:#fff}
+#terms .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,6vw,96px);align-items:center}
+#terms .num{font-size:clamp(150px,30vw,400px);color:var(--hot)}
+#terms h2+ul{margin-top:26px;display:grid;gap:18px;max-width:56ch}#terms li b{display:block}
+#terms li{color:#ffe9df}#terms li b{color:#fff}
+@media(max-width:699px){#terms .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="terms"><div class="in">
+ <div class="num" aria-hidden="true">30</div>
+ <div><h2 aria-label="30 day warranty">day warranty</h2><ul>
+  <li><b>If a part dies</b>I'll send you a new one, or you can ship the PC back to me. I pay shipping either way.</li>
+  <li><b>Shipping</b>Double boxed, foam inside the case, insured.</li>
+  <li><b>Pickup</b>Free if you're local.</li></ul></div>
+</div></section>
+
+<style>
+#sell .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,96px)}
+#sell h2+p{margin:16px 0 26px;max-width:46ch}
+.pay li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:2px 16px;align-items:baseline;border-top:2px solid var(--ink);padding:13px 0}.pay b{font-size:22px;font-weight:800;font-stretch:88%;line-height:1.2}
+.pay li span:first-child small{display:block;font-weight:500;font-size:15px}.pay .num{font-size:36px;letter-spacing:-.02em;line-height:1}
+form{background:#fff;border-radius:8px;padding:clamp(20px,3vw,36px);display:grid;gap:8px;align-self:start}
+form h3{font-size:26px;line-height:1.1;font-weight:800;font-stretch:88%;margin-bottom:8px}
+fieldset{border:0;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0;margin-bottom:8px;font-weight:700}
+fieldset label{position:relative;display:flex}fieldset input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+fieldset span{padding:10px 14px;min-height:44px;border:2px solid var(--ink);border-radius:6px;font-weight:600;font-size:16px;line-height:20px}
+fieldset :checked+span{background:var(--ink);color:#fff}fieldset :focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+form>label{font-weight:700}
+form textarea,form>input{width:100%;border:2px solid var(--ink);border-radius:6px;padding:12px;font:16px/1.45 Mona,Arial,sans-serif;color:var(--ink);background:#fff;margin-bottom:12px;resize:vertical}
+form output{font-size:15px;color:var(--grey);min-height:23px}
+@media(max-width:799px){#sell .in{grid-template-columns:minmax(0,1fr)}}
+footer{padding:0 max(5vw,20px) 40px}footer .in{border-top:2px solid var(--ink);padding-top:18px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;font-weight:600}
+footer a{padding-block:8px}
+</style>
+<section class="band on-hot" id="sell"><div class="in">
+ <div><h2>I buy parts</h2><p>One card, a whole PC or a bulk lot. Send me a list and I'll make you an offer.</p><ul class="pay" id="pay"></ul></div>
+ <form id="form"><h3 id="formhead">Sell me parts</h3>
+  <fieldset><legend>About</legend>
+   <label><input type="radio" name="topic" id="t-buy" value="buy"><span>Buying a PC</span></label>
+   <label><input type="radio" name="topic" id="t-same" value="same"><span>Custom build</span></label>
+   <label><input type="radio" name="topic" id="t-sell" value="sell" checked><span>Selling parts</span></label></fieldset>
+  <label for="msg">Message</label><textarea id="msg" rows="5" required></textarea>
+  <label for="me">Your Discord or email</label><input id="me" required autocomplete="email">
+  <button class="btn">Copy message</button><output id="out"></output>
+ </form>
+</div></section>
+<footer class="on-hot"><div class="in"><span>Division PCs</span><a href="https://www.jawa.gg" target="_blank" rel="noopener">Reviews on Jawa</a><a href="#apart">Back to top</a></div></footer>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// ---- What's for sale. Change the numbers here and the totals follow. ----
+// id, name, what it is, price new, price here, why
+const PARTS = [
+  ["gpu", "Graphics card", "RTX 4070 Super, used", 600, 440, "Repasted, new thermal pads. Maxed out at 66°C."],
+  ["ram", "RAM", "32GB DDR5-6000, used", 340, 230, "Passed MemTest86 overnight."],
+  ["cooler", "Cooler", "Dual tower, used", 45, 25, "Cleaned up, new fan."],
+  ["cpu", "CPU", "Ryzen 5 7600, used", 190, 130, "Pulled from a working PC."],
+  ["ssd", "SSD", "1TB NVMe, new", 110, 110, "Brand new. I don't sell used drives."],
+  ["board", "Motherboard", "B650 with Wi-Fi, used", 160, 105, "All ports work, BIOS is up to date."],
+  ["psu", "Power supply", "750W Gold, new", 100, 100, "Brand new, still under warranty."],
+  ["case", "Case and fans", "Dual glass, used", 110, 60, "Small scratch on the back panel."],
+];
+const OTHERS = [
+  { cls: "a", img: "black.webp", alt: "A black gaming PC with glass sides", name: "Black build", text: "RTX 3070, Ryzen 5 5600, 32GB RAM, 1TB SSD. Good for 1080p.", now: 690, new: 985, topic: "buy", ask: "Ask about this PC" },
+  { cls: "b on-hot", img: "mixed.webp", alt: "A dark grey gaming PC with white fans and a white graphics card", name: "Grey build", text: "RX 6800 XT, Ryzen 7 5700X, 32GB RAM, 1TB SSD. I can build another one if I find the parts.", now: 820, new: 1210, topic: "same", ask: "I want one like this" },
+];
+const WANTS = [["Graphics cards", "RTX 3060 / RX 6600 and up"], ["RAM", "16GB kits and up, DDR4 or DDR5"], ["CPUs", "Ryzen 5000 / Intel 12th gen and up"], ["Whole PCs", "Working or not"], ["Bulk lots", "Shops, offices, refurbishers"]];
+
+let on = -2; // the part being held up
+const $ = (id) => document.getElementById(id), usd = (n) => typeof n === "number" ? "$" + Math.round(n).toLocaleString("en-US") : n;
+const allNew = PARTS.reduce((t, p) => t + p[3], 0), allNow = PARTS.reduce((t, p) => t + p[4], 0);
+// Two ways to show prices, picked in the strip on top. "each": his price per part, and the total falls.
+// "total": the list only says what's inside. The new prices add up in one bar, against one price for the whole PC.
+let mode = "each";
+const row = (tag) => ([, name, what, was, now, why], i) => mode === "total" ? `<li><${tag} class="r" data-i="${i}"><b>${name}</b><span class="spec">${what}</span><small>${usd(was)} new</small><em><i>${why}</i></em></${tag}></li>` : `<li><${tag} class="r" data-i="${i}"><div><b>${name}</b><span>${what}</span></div>${was === now ? "<i></i>" : `<s aria-label="new ${usd(was)}">${usd(was)}</s>`}<span class="num">${usd(now)}</span><em><i>${why}</i></em></${tag}></li>`;
+const fill = () => { $("rows").innerHTML = PARTS.map(row("button")).join(""); $("rows2").innerHTML = PARTS.map(row("div")).join(""); };
+fill();
+$("sumnow").textContent = $("racenow").textContent = usd(allNow); $("racenew").textContent = usd(allNew); $("racemine").style.width = (allNow / allNew) * 100 + "%"; $("bignum").textContent = usd(allNew);
+document.querySelector("h1").textContent = `${usd(allNew - allNow)} cheaper than buying the parts new`;
+$("builds").innerHTML = OTHERS.map((o) => `<article class="pcx ${o.cls}"><div class="pic"><img src="${o.img}" alt="${o.alt}" loading="lazy">${o.topic === "same" ? "<b>Sold</b>" : ""}</div><h2>${o.name}</h2><p>${o.text}</p><div class="bars"><div><span>Parts new</span><span class="num">${usd(o.new)}</span></div><div style="width:${(o.now / o.new) * 100}%"><span>My price</span><span class="num">${usd(o.now)}</span></div></div><a class="btn" href="#form" data-topic="${o.topic}" data-pc="${o.name}">${o.ask}</a></article>`).join("");
+$("pay").innerHTML = WANTS.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("");
+
+// ---- Messages ----
+let pc = "the white build", typed = false;
+const drafts = { buy: () => `Hi, is ${pc} still available?`, same: () => `Hi, can you build me something like ${pc}? Budget is around $`, sell: () => "Hi, I've got some parts to sell:\n\n" };
+const heads = { buy: () => `Ask about ${pc}`, same: () => "Get one built", sell: () => "Sell me parts" };
+const draft = () => { $("formhead").textContent = heads[$("form").elements.topic.value](); if (!typed) $("msg").value = drafts[$("form").elements.topic.value](); };
+draft();
+$("msg").addEventListener("input", () => { typed = true; });
+$("form").addEventListener("change", (e) => { if (e.target.name === "topic") draft(); });
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-topic]"); if (!a) return;
+  pc = `the ${(a.dataset.pc ?? "White build").toLowerCase()}`;
+  $("t-" + a.dataset.topic).checked = true; draft();
+});
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try { await navigator.clipboard.writeText(`${$("msg").value}\n\nReach me at: ${$("me").value}`); $("out").textContent = "Copied, now DM it to me on Discord."; }
+  catch { $("msg").select(); $("out").textContent = "Couldn't copy it. The text is selected, copy it from there."; }
+});
+
+// Links on the page scroll without changing the address, so a reload always starts at the top.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  e.preventDefault(); $(a.getAttribute("href").slice(1)).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+addEventListener("pageshow", () => scrollTo(0, 0));
+
+// ---- The switch ----
+document.querySelector(".note").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-mode]"); if (!b) return;
+  mode = document.body.dataset.price = b.dataset.mode; on = -2; fill();
+  for (const o of document.querySelectorAll("[data-mode]")) o.setAttribute("aria-pressed", o === b);
+  if (!document.body.classList.contains("live")) $("bignum").textContent = usd(mode === "total" ? allNow : allNew), $("biglabel").textContent = mode === "total" ? "My price" : "Parts bought new";
+  dispatchEvent(new Event("scroll"));
+});
+
+// ---- The PC ----
+const sec = $("apart"), stage = $("stage"), STEPS = 10;
+const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+function frame(s, where) {
+  // Part i is held up at s = i + 2, because the glass comes off first.
+  const out = (i) => smooth((s - i - 1.35) / 0.5), one = mode === "total", adding = one && s > 1.38 && s < 9.45;
+  let total;
+  if (!one) total = PARTS.reduce((t, p, i) => t - (p[3] - p[4]) * out(i), allNew);
+  else if (adding) total = PARTS.reduce((t, p, i) => t + p[3] * out(i), 0);
+  else total = s < 5 ? allNow : allNew + (allNow - allNew) * smooth((s - 9.45) / 0.35);
+  const race = adding ? total : allNew;
+  $("racebar").style.transform = `scaleX(${race / allNew})`; if ($("racenew").textContent !== usd(race)) $("racenew").textContent = usd(race);
+  const text = usd(total); if ($("bignum").textContent !== text) $("bignum").textContent = text;
+  const i = Math.round(s) - 2, held = i >= 0 && i < PARTS.length ? i : -1, state = s > 9.5 ? "end" : held >= 0 ? "part" : "start";
+  if (held !== on) {
+    on = held; [...$("rows").children].forEach((li, j) => li.classList.toggle("on", j === held));
+    if (held >= 0) { const p = PARTS[held]; $("tagname").textContent = p[1]; $("tagnow").textContent = usd(one ? p[3] : p[4]); $("tagnew").textContent = one ? "new" : p[3] === p[4] ? "" : usd(p[3]) + " new"; }
+  }
+  if (sec.dataset.at !== state) sec.dataset.at = state;
+  const label = one ? (adding ? "Parts bought new" : "My price") : { start: "Parts bought new", part: "With used parts", end: "My price" }[state];
+  if ($("biglabel").textContent !== label) $("biglabel").textContent = label;
+  const show = held >= 0 && Math.abs(s - held - 2) < 0.3; $("tag").style.opacity = show ? 1 : 0;
+  if (held >= 0) {
+    const [x, y] = where(PARTS[held][0]), w = stage.clientWidth, h = stage.clientHeight, t = $("tag");
+    const px = Math.min(w - t.offsetWidth - 14, Math.max(14, x * w + w * 0.09)), py = Math.min(h - t.offsetHeight - 14, Math.max(70, y * h - h * 0.2));
+    t.style.transform = `translate(${px}px,${py}px) rotate(-4deg)`;
+  }
+}
+// Counted from the top of the page. One notch of a mouse wheel is 100px, and that is one part.
+const per = () => (sec.offsetTop + sec.offsetHeight - innerHeight) / (STEPS - 1);
+// Pulls towards whole parts, so it never rests halfway. The first notch also takes the glass off.
+const toStep = (u) => {
+  u = Math.min(STEPS - 1, Math.max(0, u));
+  return u < 1 ? 2 * (1 - (1 - u) ** 2) : 1 + u - Math.sin(2 * Math.PI * u) / (2 * Math.PI) * 0.9;
+};
+const jumpTo = (i) => scrollTo({ top: per() * (i + 1), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+$("rows").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) jumpTo(+b.dataset.i); });
+try {
+  const { makeStage } = await import("./scene.js");
+  const pcs = makeStage($("pc"), frame);
+  const read = () => pcs.go(toStep(scrollY / per()));
+  addEventListener("scroll", read, { passive: true }); addEventListener("resize", read); read();
+  let from = null;
+  stage.addEventListener("pointerdown", (e) => { if (!e.target.closest("a")) { from = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId); } });
+  stage.addEventListener("pointermove", (e) => { if (from) { pcs.drag(e.clientX - from[0], e.pointerType === "mouse" ? e.clientY - from[1] : 0); from = [e.clientX, e.clientY]; } });
+  stage.addEventListener("pointermove", (e) => { if (!from && e.pointerType === "mouse") pcs.lean(e.offsetX / stage.clientWidth - 0.5, e.clientY / innerHeight - 0.5); });
+  for (const n of ["pointerup", "pointercancel"]) stage.addEventListener(n, () => { if (from) { from = null; pcs.settle(); } });
+  document.body.classList.add("live"); window.pcs = pcs;
+} catch (e) { document.body.classList.add("flat"); console.warn("No 3D here, showing the picture instead.", e); }
+</script>
+</body>
+</html>
